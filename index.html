@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayGymApp | AI-Powered Dynamic Gym Matching Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+:root{
+  /* PayGymApp Brand Colours: Deep Navy, Electric Green, Mid-Teal */
+  --blue:#0A2E5A;
+  --blue-light:#1A4A8A;
+  --blue-dim:#0D3870;
+  --blue-dark:#071E3D;
+  --blue-deeper:#030D1A;
+
+  --accent:#00C853;
+  --accent-light:#B9F6CA;
+  --accent-dim:#00E676;
+
+  --nav-bg:#0A2E5A;
+  --footer-bg:#071E3D;
+
+  --bg-white:#F5F9FF;
+  --bg-light:#EAF2FF;
+  --bg-section:#D6E8FF;
+  --bg-card:#FFFFFF;
+
+  --card-border:rgba(10,46,90,0.15);
+  --card-border-strong:rgba(10,46,90,0.35);
+
+  --text-dark:#040F1F;
+  --text-mid:#1A3055;
+  --text-muted:#4A6080;
+  --text-light:#7A96B0;
+  --white:#FFFFFF;
+
+  --nav-h:72px;
+  --max-w:1200px;
+  --font:'Plus Jakarta Sans',sans-serif;
+  --display:'Sora',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+  --ease:cubic-bezier(0.4,0,0.2,1);
+  --ease-out:cubic-bezier(0,0,0.2,1);
+}
+
+body{font-family:var(--font);color:var(--text-dark);background:var(--bg-white);overflow-x:hidden;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg-light);}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:2px;}
+
+img{display:block;max-width:100%;}
+
+/* ─── NAVBAR ─────────────────────────────────────────── */
+.navbar{
+  position:fixed;top:0;left:0;width:100%;height:var(--nav-h);
+  background:var(--nav-bg);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.12);
+  z-index:1000;display:flex;align-items:center;
+  padding:0 clamp(16px,5vw,60px);
+  justify-content:space-between;
+  transition:border-color 0.3s;
+  box-shadow:0 2px 24px rgba(0,0,0,0.3);
+}
+.nav-logo{
+  font-family:var(--display);font-size:20px;font-weight:800;
+  color:var(--white);letter-spacing:-0.3px;
+  display:flex;align-items:center;gap:12px;
+  cursor:pointer;text-decoration:none;flex-shrink:0;
+}
+.nav-logo-icon{
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--accent),#00A844);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  box-shadow:0 4px 14px rgba(0,200,83,0.4);
+}
+.nav-logo-icon svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.nav-logo-text{display:flex;flex-direction:column;line-height:1;}
+.nav-logo-name{font-size:18px;font-weight:800;color:#fff;}
+.nav-logo-text span{font-size:10px;font-family:var(--mono);font-weight:500;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+
+.nav-links{display:flex;align-items:center;gap:4px;list-style:none;}
+.nav-links li button{
+  background:none;border:none;
+  color:rgba(255,255,255,0.8);
+  font-size:11px;font-weight:600;
+  padding:8px 14px;border-radius:7px;
+  transition:all 0.22s var(--ease);
+  cursor:pointer;font-family:var(--mono);
+  letter-spacing:0.8px;text-transform:uppercase;
+  position:relative;white-space:nowrap;
+}
+.nav-links li button:hover{color:#fff;background:rgba(255,255,255,0.12);}
+.nav-links li button.active{color:var(--accent);background:rgba(0,200,83,0.1);}
+.nav-links li button.active::after{
+  content:'';position:absolute;bottom:5px;left:50%;
+  transform:translateX(-50%);width:14px;height:2px;
+  background:var(--accent);border-radius:2px;
+}
+
+.nav-right{display:flex;align-items:center;gap:10px;}
+.btn-demo-nav{
+  background:linear-gradient(135deg,var(--accent),#00A844);
+  color:#fff;border:none;padding:9px 20px;border-radius:8px;
+  font-size:11px;font-weight:700;cursor:pointer;
+  transition:all 0.22s;font-family:var(--mono);
+  letter-spacing:0.8px;text-transform:uppercase;white-space:nowrap;
+  box-shadow:0 2px 12px rgba(0,200,83,0.4);
+}
+.btn-demo-nav:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,200,83,0.5);}
+
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;background:none;border:none;flex-shrink:0;}
+.hamburger span{width:22px;height:2px;background:#fff;border-radius:2px;transition:0.3s;display:block;}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+.mobile-nav{
+  display:none;position:fixed;top:var(--nav-h);left:0;width:100%;
+  background:var(--blue-dark);backdrop-filter:blur(20px);
+  padding:12px 20px 20px;flex-direction:column;gap:2px;
+  z-index:999;border-bottom:1px solid rgba(255,255,255,0.1);
+  animation:slideDown 0.25s var(--ease-out);
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:translateY(0);}}
+.mobile-nav.open{display:flex;}
+.mobile-nav button{
+  background:none;border:none;color:rgba(255,255,255,0.8);
+  font-size:13px;font-weight:600;padding:13px 12px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  cursor:pointer;font-family:var(--mono);text-align:left;
+  text-transform:uppercase;letter-spacing:1px;
+  transition:color 0.2s,background 0.2s;border-radius:6px;
+}
+.mobile-nav button:hover{color:#fff;background:rgba(255,255,255,0.1);}
+.mobile-nav .mob-cta{
+  margin-top:8px;background:linear-gradient(135deg,var(--accent),#00A844);
+  color:#fff;border:none;padding:13px;
+  border-radius:8px;font-weight:700;font-size:12px;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+  font-family:var(--mono);
+}
+
+/* ─── PAGE SYSTEM ─────────────────────────────────────── */
+.page{display:none;min-height:100vh;padding-top:var(--nav-h);}
+.page.active{display:block;animation:pgIn 0.35s var(--ease);}
+@keyframes pgIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ─── SECTION COMMONS ─────────────────────────────────── */
+.label-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--blue-dim);margin-bottom:14px;
+}
+.label-tag::before{content:'';width:20px;height:1px;background:var(--accent);}
+.label-tag-white{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  letter-spacing:3px;text-transform:uppercase;
+  color:rgba(255,255,255,0.8);margin-bottom:14px;
+}
+.label-tag-white::before{content:'';width:20px;height:1px;background:var(--accent);}
+
+.section-h2{
+  font-family:var(--display);font-size:clamp(28px,3.5vw,52px);
+  font-weight:800;line-height:1.1;letter-spacing:-0.8px;
+  margin-bottom:10px;
+}
+.section-h2.blue-txt{color:var(--blue-dark);}
+.section-h2.dark{color:var(--text-dark);}
+.section-h2.white{color:var(--white);}
+
+.section-divider{width:56px;height:3px;margin:16px 0 28px;border-radius:2px;}
+.divider-blue{background:linear-gradient(90deg,var(--accent),transparent);}
+.divider-white{background:linear-gradient(90deg,rgba(255,255,255,0.8),transparent);}
+.divider-center{margin:16px auto 28px;}
+
+.para-dark{color:var(--text-mid);line-height:1.85;font-size:17px;}
+.para-light{color:rgba(255,255,255,0.85);line-height:1.85;font-size:17px;}
+
+.container{max-width:var(--max-w);margin:0 auto;padding:0 clamp(16px,4vw,60px);}
+
+/* ─── BUTTONS ─────────────────────────────────────────── */
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--accent),#00A844);
+  color:#fff;padding:13px 28px;border-radius:8px;
+  text-decoration:none;font-weight:700;font-size:12px;
+  letter-spacing:0.8px;text-transform:uppercase;
+  transition:all 0.25s;font-family:var(--mono);border:none;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,200,83,0.4);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,200,83,0.55);}
+
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1.5px solid var(--blue);color:var(--blue-dark);
+  padding:12px 28px;border-radius:8px;text-decoration:none;
+  font-weight:700;font-size:12px;letter-spacing:0.8px;
+  text-transform:uppercase;transition:all 0.25s;
+  font-family:var(--mono);background:none;cursor:pointer;
+}
+.btn-secondary:hover{background:rgba(10,46,90,0.08);border-color:var(--accent);}
+
+.btn-white{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--white);color:var(--blue-dark);
+  padding:12px 28px;border-radius:8px;
+  font-weight:700;font-size:12px;letter-spacing:0.8px;
+  text-transform:uppercase;transition:all 0.25s;
+  font-family:var(--mono);border:none;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,0,0,0.12);
+}
+.btn-white:hover{transform:translateY(-2px);background:var(--accent-light);box-shadow:0 8px 28px rgba(0,0,0,0.2);}
+
+/* ─── STATUS BADGES ─────────────────────────────── */
+.risk-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:20px;
+  font-size:10px;font-weight:700;font-family:var(--mono);letter-spacing:0.5px;
+}
+.risk-blue{background:rgba(10,46,90,0.1);color:var(--blue-dim);border:1px solid rgba(10,46,90,0.25);}
+.risk-light{background:rgba(0,200,83,0.12);color:#006830;border:1px solid rgba(0,200,83,0.3);}
+.risk-green{background:rgba(16,185,129,0.1);color:#059669;border:1px solid rgba(16,185,129,0.25);}
+.risk-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+/* ─── HERO ─────────────────────────────────────────────── */
+.hero{
+  background:linear-gradient(140deg,#EAF2FF 0%,#D6E8FF 40%,#B9F6CA 100%);
+  padding:clamp(60px,10vw,100px) 0 clamp(50px,8vw,80px);
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,200,83,0.15) 0%,transparent 70%);
+}
+.hero::after{
+  content:'';position:absolute;bottom:-60px;left:-40px;
+  width:350px;height:350px;border-radius:50%;
+  background:radial-gradient(circle,rgba(10,46,90,0.1) 0%,transparent 70%);
+}
+.hero-inner{
+  max-width:var(--max-w);margin:0 auto;
+  padding:0 clamp(16px,4vw,60px);
+  display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,80px);
+  align-items:center;position:relative;z-index:1;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,200,83,0.15);border:1px solid rgba(0,200,83,0.4);
+  border-radius:30px;padding:6px 16px;
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  color:#006830;letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:22px;
+}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+h1{
+  font-family:var(--display);font-size:clamp(34px,5vw,64px);
+  font-weight:800;line-height:1.06;letter-spacing:-1.5px;color:var(--text-dark);
+  margin-bottom:6px;
+}
+h1 .blue{color:var(--blue);}
+h1 .green{color:var(--accent);}
+.hero-rule{width:48px;height:3px;background:linear-gradient(90deg,var(--accent),var(--blue-light));border-radius:2px;margin:20px 0;}
+.hero-body{font-size:17px;color:var(--text-mid);line-height:1.8;margin-bottom:28px;max-width:540px;}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;}
+
+.hero-mini-stats{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap;}
+.hero-mini-card{
+  background:rgba(255,255,255,0.85);
+  border:1px solid rgba(0,200,83,0.25);
+  border-radius:12px;padding:14px 18px;min-width:140px;
+  backdrop-filter:blur(8px);
+}
+.hero-mini-card strong{
+  display:block;font-family:var(--display);
+  font-size:22px;font-weight:800;color:var(--blue-dark);
+}
+.hero-mini-card span{font-size:11px;color:var(--text-muted);font-family:var(--mono);}
+
+/* DASHBOARD CARD */
+.score-card{
+  background:#fff;border-radius:18px;
+  border:1px solid rgba(10,46,90,0.15);
+  padding:24px;box-shadow:0 8px 40px rgba(10,46,90,0.12);
+}
+.score-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
+.score-card-label{font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;}
+.dashboard-title{font-family:var(--display);font-size:17px;font-weight:700;color:var(--text-dark);}
+.live-dot-wrap{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;font-weight:700;color:var(--accent);letter-spacing:1.5px;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.5s infinite;}
+.score-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(10,46,90,0.08);}
+.score-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;font-weight:700;flex-shrink:0;}
+.score-icon.blue-bg{background:rgba(10,46,90,0.1);color:var(--blue-dim);}
+.score-icon.light-bg{background:rgba(0,200,83,0.12);color:#006830;}
+.score-icon.green-bg{background:rgba(16,185,129,0.1);color:#059669;}
+.score-lbl{flex:1;font-size:12px;color:var(--text-muted);}
+.score-val{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text-dark);}
+.score-big{display:flex;align-items:center;gap:16px;margin-top:18px;padding:16px;background:linear-gradient(135deg,rgba(10,46,90,0.06),rgba(0,200,83,0.1));border-radius:12px;border:1px solid rgba(0,200,83,0.2);}
+.score-big-num{font-family:var(--display);font-size:48px;font-weight:800;color:var(--accent);line-height:1;}
+.score-big-info .label{font-size:13px;font-weight:700;color:var(--text-dark);}
+.score-big-info .sub{font-size:11px;color:var(--text-muted);margin-top:3px;font-family:var(--mono);}
+
+/* ─── STATS STRIP ─────────────────────────────────────── */
+.section-blue{
+  background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue-deeper) 100%);
+  padding:clamp(60px,8vw,96px) 0;
+}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px;
+}
+.stat-card{
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);
+  border-radius:16px;padding:clamp(20px,3vw,30px);
+  text-align:center;transition:transform 0.25s,border-color 0.25s;
+}
+.stat-card:hover{transform:translateY(-4px);border-color:rgba(0,200,83,0.4);}
+.stat-num{font-family:var(--display);font-size:clamp(32px,4vw,48px);font-weight:800;color:var(--accent);margin-bottom:10px;}
+.stat-lbl{font-size:13px;color:rgba(255,255,255,0.75);line-height:1.6;}
+
+/* ─── PLATFORM SECTION ─────────────────────────────────── */
+.platform-section{background:var(--bg-white);padding:clamp(60px,8vw,96px) 0;}
+.platform-sub{max-width:760px;margin-bottom:44px;color:var(--text-mid);}
+.platform-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.platform-card{
+  background:#fff;border:1px solid rgba(10,46,90,0.12);
+  border-radius:18px;overflow:hidden;
+  transition:border-color 0.3s,box-shadow 0.3s,transform 0.3s;
+  box-shadow:0 2px 12px rgba(10,46,90,0.06);
+}
+.platform-card:hover{border-color:rgba(0,200,83,0.45);box-shadow:0 12px 40px rgba(10,46,90,0.12);transform:translateY(-3px);}
+.platform-img-wrap{width:100%;height:180px;overflow:hidden;background:linear-gradient(135deg,var(--bg-light),var(--bg-section));}
+.platform-img-wrap img{width:100%;height:100%;object-fit:cover;}
+.platform-card .inner{padding:22px;}
+.element-badge{
+  display:inline-block;background:rgba(0,200,83,0.12);
+  color:#006830;border-radius:6px;
+  padding:3px 10px;font-family:var(--mono);font-size:9px;
+  font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:12px;border:1px solid rgba(0,200,83,0.25);
+}
+.platform-card h3{font-family:var(--display);font-size:17px;font-weight:700;color:var(--text-dark);margin-bottom:10px;line-height:1.3;}
+.platform-card p{font-size:13px;color:var(--text-muted);line-height:1.75;}
+.more-text{display:none;font-size:13px;color:var(--text-muted);line-height:1.75;margin-top:10px;padding-top:10px;border-top:1px solid rgba(10,46,90,0.08);}
+.platform-card.open .more-text{display:block;}
+.expand-btn{
+  margin-top:16px;background:none;border:1px solid rgba(10,46,90,0.25);
+  color:var(--blue-dim);padding:7px 18px;border-radius:7px;
+  font-size:11px;font-weight:700;cursor:pointer;font-family:var(--mono);
+  letter-spacing:0.8px;text-transform:uppercase;transition:all 0.2s;
+}
+.expand-btn:hover{background:rgba(0,200,83,0.1);border-color:var(--accent);color:#006830;}
+
+/* ─── WHY SECTION ─────────────────────────────────────── */
+.why-section{background:var(--bg-light);padding:clamp(60px,8vw,96px) 0;}
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:44px;}
+.why-card{
+  background:#fff;border:1px solid rgba(10,46,90,0.12);
+  border-radius:16px;padding:clamp(20px,3vw,30px);
+  transition:border-color 0.25s,box-shadow 0.25s;
+}
+.why-card:hover{border-color:rgba(0,200,83,0.4);box-shadow:0 8px 28px rgba(10,46,90,0.1);}
+.why-icon{
+  width:48px;height:48px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(0,200,83,0.15),rgba(10,46,90,0.08));
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:16px;font-size:20px;color:var(--accent);
+  border:1px solid rgba(0,200,83,0.25);
+}
+.why-card h4{font-family:var(--display);font-size:16px;font-weight:700;color:var(--text-dark);margin-bottom:10px;}
+.why-card p{font-size:13px;color:var(--text-muted);line-height:1.75;}
+
+/* ─── SECTION LIGHT / ALT ─────────────────────────────── */
+.section-light{background:var(--bg-white);padding:clamp(60px,8vw,96px) 0;}
+.section-alt{background:var(--bg-light);padding:clamp(60px,8vw,96px) 0;}
+
+/* ─── MARKET CHARTS ─────────────────────────────────────── */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:44px;}
+.chart-card{
+  background:#fff;border:1px solid rgba(10,46,90,0.12);
+  border-radius:18px;padding:24px;
+  box-shadow:0 4px 16px rgba(10,46,90,0.06);
+}
+.chart-card h4{font-family:var(--display);font-size:15px;font-weight:700;color:var(--text-dark);margin-bottom:4px;}
+.chart-card p{font-size:12px;color:var(--text-muted);margin-bottom:20px;font-family:var(--mono);}
+.chart-wrap{height:260px;position:relative;}
+
+/* ─── ABOUT PAGE ─────────────────────────────────────────── */
+.about-hero{
+  background:linear-gradient(140deg,#D6E8FF 0%,#B9F6CA 60%,#EAF2FF 100%);
+  padding:clamp(80px,12vw,120px) 0 clamp(60px,8vw,80px);
+  position:relative;overflow:hidden;
+}
+.about-hero::after{
+  content:'';position:absolute;bottom:-60px;left:-60px;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,200,83,0.15) 0%,transparent 70%);
+}
+.about-hero .container{position:relative;z-index:1;}
+.founders-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:44px;}
+.founder-card{
+  background:#fff;border:1px solid rgba(10,46,90,0.12);
+  border-radius:18px;padding:clamp(20px,3vw,36px);
+  box-shadow:0 4px 20px rgba(10,46,90,0.08);
+}
+.founder-img{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#00A844);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:24px;font-weight:800;color:#fff;margin-bottom:16px;}
+.founder-card h3{font-family:var(--display);font-size:20px;font-weight:700;color:var(--text-dark);margin-bottom:4px;}
+.founder-card .role{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px;}
+.founder-card p{font-size:13px;color:var(--text-muted);line-height:1.8;}
+.founder-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.f-badge{background:rgba(0,200,83,0.1);border:1px solid rgba(0,200,83,0.25);border-radius:20px;padding:4px 12px;font-family:var(--mono);font-size:10px;color:#006830;letter-spacing:0.5px;}
+
+/* ─── FAQ ─────────────────────────────────────────────── */
+.faq-wrap{display:flex;flex-direction:column;gap:12px;margin-top:32px;}
+.faq-item{background:#fff;border:1px solid rgba(10,46,90,0.12);border-radius:14px;overflow:hidden;}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;cursor:pointer;gap:16px;}
+.faq-q h4{font-family:var(--display);font-size:15px;font-weight:600;color:var(--text-dark);}
+.faq-icon{font-size:20px;font-weight:300;color:var(--accent);flex-shrink:0;transition:transform 0.3s;}
+.faq-item.open .faq-icon{transform:rotate(45deg);}
+.faq-body{display:none;padding:0 22px 18px;font-size:14px;color:var(--text-muted);line-height:1.8;border-top:1px solid rgba(10,46,90,0.08);}
+.faq-item.open .faq-body{display:block;}
+
+/* ─── PRICING ─────────────────────────────────────────── */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:44px;}
+.price-card{
+  background:#fff;border:1px solid rgba(10,46,90,0.12);
+  border-radius:18px;padding:clamp(22px,3vw,36px);
+  position:relative;transition:border-color 0.25s,box-shadow 0.25s,transform 0.25s;
+  box-shadow:0 4px 16px rgba(10,46,90,0.06);
+}
+.price-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(10,46,90,0.14);}
+.price-card.featured{
+  border:2px solid var(--accent);
+  box-shadow:0 8px 40px rgba(0,200,83,0.2);
+  transform:scale(1.03);
+}
+.price-card.featured:hover{transform:scale(1.03) translateY(-4px);}
+.featured-label{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--accent),#00A844);
+  color:#fff;padding:4px 18px;border-radius:20px;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  white-space:nowrap;
+}
+.price-tier{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+.price-title{font-family:var(--display);font-size:20px;font-weight:700;color:var(--text-dark);margin-bottom:12px;}
+.price-amount{font-family:var(--display);font-size:clamp(34px,4vw,48px);font-weight:800;color:var(--blue-dark);line-height:1;}
+.price-amount span{font-size:16px;font-weight:500;color:var(--text-muted);}
+.price-desc{font-size:13px;color:var(--text-muted);margin:12px 0 20px;line-height:1.6;}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.price-features li{font-size:13px;color:var(--text-mid);display:flex;align-items:flex-start;gap:8px;}
+.price-features li::before{content:'✓';color:var(--accent);font-weight:700;flex-shrink:0;margin-top:1px;}
+
+/* ─── PROCESS ─────────────────────────────────────────── */
+.process-step{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:clamp(30px,5vw,72px);align-items:center;
+  margin-bottom:clamp(56px,8vw,96px);
+}
+.process-step:last-child{margin-bottom:0;}
+.step-num{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+.step-h3{font-family:var(--display);font-size:clamp(22px,2.5vw,32px);font-weight:800;color:var(--text-dark);margin-bottom:16px;line-height:1.2;}
+.step-p{color:var(--text-muted);font-size:15px;line-height:1.8;margin-bottom:18px;}
+.step-img{width:100%;aspect-ratio:16/10;border-radius:16px;border:1px solid rgba(10,46,90,0.12);overflow:hidden;box-shadow:0 8px 32px rgba(10,46,90,0.1);}
+.step-img img{width:100%;height:100%;object-fit:cover;}
+
+/* Image placeholders */
+.img-placeholder{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:10px;
+  background:linear-gradient(135deg,var(--bg-light),var(--bg-section));
+  color:var(--text-muted);font-family:var(--mono);font-size:11px;letter-spacing:1px;
+}
+.img-placeholder i{font-size:32px;color:var(--accent);opacity:0.6;}
+
+/* ─── CONTACT ─────────────────────────────────────────── */
+.contact-hero{
+  background:linear-gradient(140deg,#EAF2FF 0%,#D6E8FF 50%,#B9F6CA 100%);
+  padding:clamp(80px,12vw,120px) 0 clamp(60px,8vw,80px);
+}
+.contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:44px;}
+.contact-form{background:#fff;border-radius:18px;padding:clamp(24px,3vw,40px);border:1px solid rgba(10,46,90,0.12);box-shadow:0 4px 20px rgba(10,46,90,0.08);}
+.contact-form h3{font-family:var(--display);font-size:22px;font-weight:700;color:var(--text-dark);margin-bottom:10px;}
+.contact-form p{font-size:14px;color:var(--text-muted);margin-bottom:24px;line-height:1.6;}
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-size:12px;font-weight:700;font-family:var(--mono);color:var(--text-mid);margin-bottom:7px;letter-spacing:0.5px;text-transform:uppercase;}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;padding:12px 16px;border:1.5px solid rgba(10,46,90,0.15);
+  border-radius:10px;font-size:14px;font-family:var(--font);
+  color:var(--text-dark);background:#fff;
+  transition:border-color 0.2s,box-shadow 0.2s;outline:none;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,200,83,0.12);}
+.form-group textarea{min-height:120px;resize:vertical;}
+.contact-info{display:flex;flex-direction:column;gap:0;}
+.contact-info h3{font-family:var(--display);font-size:22px;font-weight:700;color:var(--text-dark);margin-bottom:16px;}
+.contact-info p{font-size:15px;color:var(--text-muted);line-height:1.7;margin-bottom:28px;}
+.contact-detail{display:flex;align-items:flex-start;gap:16px;padding:16px 0;border-bottom:1px solid rgba(10,46,90,0.08);}
+.contact-detail .icon{width:44px;height:44px;background:rgba(0,200,83,0.12);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0;font-size:18px;}
+.contact-detail .text strong{display:block;font-size:13px;font-weight:700;color:var(--text-dark);margin-bottom:2px;}
+.contact-detail .text span{font-size:13px;color:var(--text-muted);}
+
+/* ─── FOOTER ─────────────────────────────────────────── */
+footer{background:var(--footer-bg);padding:clamp(48px,6vw,80px) 0 0;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px;}
+.footer-brand{font-family:var(--display);font-size:22px;font-weight:800;color:#fff;margin-bottom:14px;}
+.footer-brand span{color:var(--accent);}
+.footer-desc{font-size:13px;color:rgba(255,255,255,0.6);line-height:1.8;margin-bottom:20px;}
+.footer-badges{display:flex;flex-wrap:wrap;gap:8px;}
+.footer-badge{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:4px 12px;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.75);letter-spacing:0.5px;}
+.footer-col-title{font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:16px;}
+.footer-col{display:flex;flex-direction:column;gap:10px;}
+.footer-col a{font-size:13px;color:rgba(255,255,255,0.6);cursor:pointer;transition:color 0.2s;}
+.footer-col a:hover{color:var(--accent);}
+.footer-bottom-bar{border-top:1px solid rgba(255,255,255,0.08);padding:20px 0;display:flex;align-items:center;justify-content:space-between;}
+.footer-bottom-bar p{font-size:12px;color:rgba(255,255,255,0.4);font-family:var(--mono);}
+.footer-bottom-bar p span{color:var(--accent);}
+.footer-bottom-links{display:flex;gap:20px;}
+.footer-bottom-links a{font-size:12px;color:rgba(255,255,255,0.45);cursor:pointer;font-family:var(--mono);transition:color 0.2s;}
+.footer-bottom-links a:hover{color:rgba(255,255,255,0.85);}
+
+/* ─── COMPARISON TABLE ───────────────────────── */
+.comp-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:40px;border-radius:16px;border:1px solid rgba(10,46,90,0.12);box-shadow:0 4px 16px rgba(10,46,90,0.06);}
+.comp-table{width:100%;border-collapse:collapse;background:#fff;}
+.comp-table th{background:linear-gradient(135deg,var(--blue-dark),var(--blue-deeper));color:#fff;font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:16px 18px;text-align:left;}
+.comp-table th:first-child{border-radius:16px 0 0 0;}
+.comp-table th:last-child{border-radius:0 16px 0 0;}
+.comp-table td{padding:14px 18px;font-size:13px;color:var(--text-mid);border-bottom:1px solid rgba(10,46,90,0.06);}
+.comp-table tr:last-child td{border-bottom:none;}
+.comp-table tr:hover td{background:rgba(10,46,90,0.02);}
+.comp-table td:first-child{font-weight:600;color:var(--text-dark);}
+.comp-table .yes{color:#059669;font-weight:700;}
+.comp-table .no{color:#94a3b8;font-weight:500;}
+.comp-table .highlight-col{background:rgba(0,200,83,0.06);}
+
+/* ─── RESPONSIVE ─────────────────────────────────────────── */
+@media(max-width:900px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .btn-demo-nav{display:none;}
+  .hero-inner{grid-template-columns:1fr;gap:40px;}
+  .hero-inner > div:last-child{display:none;}
+  .hero .hero-mini-stats{display:none;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .platform-grid{grid-template-columns:1fr;}
+  .why-grid{grid-template-columns:1fr 1fr;}
+  .pricing-grid{grid-template-columns:1fr;}
+  .price-card.featured{transform:scale(1);}
+  .process-step{grid-template-columns:1fr;gap:28px;}
+  .step-img{aspect-ratio:16/9;}
+  .contact-wrap{grid-template-columns:1fr;}
+  .charts-grid{grid-template-columns:1fr;}
+  .founders-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .footer-bottom-bar{flex-direction:column;align-items:flex-start;gap:10px;}
+  .footer-bottom-links{flex-wrap:wrap;gap:12px;}
+  .section-light [style*="grid-template-columns:1fr 1fr"],
+  .section-alt [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr !important;}
+  [style*="grid-template-columns:repeat(3,1fr)"]{grid-template-columns:1fr !important;}
+}
+@media(max-width:600px){
+  .stats-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .why-grid{grid-template-columns:1fr;}
+  .hero-mini-stats{flex-direction:column;}
+  .hero-mini-card{min-width:unset;width:100%;}
+  .btn-primary,.btn-secondary,.btn-white{width:100%;justify-content:center;}
+  .footer-bottom-links{flex-direction:column;gap:8px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     NAVBAR
+═══════════════════════════════════════════════ -->
+<nav class="navbar">
+  <a class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z"/><circle cx="12" cy="9" r="2.5" stroke-width="2"/></svg>
+    </div>
+    <div class="nav-logo-text">
+      <span class="nav-logo-name">PayGymApp</span>
+      <span>AI Gym Matching Engine</span>
+    </div>
+  </a>
+
+  <ul class="nav-links">
+    <li><button id="nav-home" class="active" onclick="showPage('home')">Home</button></li>
+    <li><button id="nav-about" onclick="showPage('about')">About</button></li>
+    <li><button id="nav-platform" onclick="showPage('platform')">Platform</button></li>
+    <li><button id="nav-market" onclick="showPage('market')">Market</button></li>
+    <li><button id="nav-process" onclick="showPage('process')">Process</button></li>
+    <li><button id="nav-faq" onclick="showPage('faq')">FAQ</button></li>
+    <li><button id="nav-pricing" onclick="showPage('pricing')">Pricing</button></li>
+    <li><button id="nav-contact" onclick="showPage('contact')">Contact</button></li>
+  </ul>
+
+  <div class="nav-right">
+    <button class="btn-demo-nav" onclick="showPage('contact')">Get Started</button>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <button onclick="showPage('home');closeMobile()">Home</button>
+  <button onclick="showPage('about');closeMobile()">About</button>
+  <button onclick="showPage('platform');closeMobile()">Platform</button>
+  <button onclick="showPage('market');closeMobile()">Market</button>
+  <button onclick="showPage('process');closeMobile()">Process</button>
+  <button onclick="showPage('faq');closeMobile()">FAQ</button>
+  <button onclick="showPage('pricing');closeMobile()">Pricing</button>
+  <button onclick="showPage('contact');closeMobile()">Contact</button>
+  <button class="mob-cta" onclick="showPage('contact');closeMobile()">Get Started →</button>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE : HOME
+═══════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        
+        <h1>
+          Find Your Gym.<br>
+          <span class="green">Every</span> Time.
+          <span class="blue">Everywhere.</span>
+        </h1>
+        <div class="hero-rule"></div>
+        <p class="hero-body">
+          PayGymApp is an AI-powered dynamic gym matching engine that connects fitness enthusiasts with the perfect gym based on their goals, preferences, location, and lifestyle  driving higher engagement, retention, and growth for independent gyms across the UK.
+        </p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="showPage('contact')">Book a Platform Demo</button>
+          <button class="btn-secondary" onclick="showPage('platform')">Explore Platform</button>
+        </div>
+        <div class="hero-mini-stats">
+          <div class="hero-mini-card"><strong>92.4%</strong><span>Match Accuracy</span></div>
+          <div class="hero-mini-card"><strong>64.3%</strong><span>User Retention</span></div>
+          <div class="hero-mini-card"><strong>78.6%</strong><span>Utilisation Rate</span></div>
+        </div>
+      </div>
+      <!-- DASHBOARD -->
+      <div>
+        <div class="score-card">
+          <div class="score-card-top">
+            <div>
+              <div class="score-card-label">PayGymApp · Matching Engine Dashboard</div>
+              <h3 class="dashboard-title">AI Gym Matching · Live Engine</h3>
+            </div>
+            <div class="live-dot-wrap"><span class="live-dot"></span>LIVE</div>
+          </div>
+          <div class="score-row">
+            <div class="score-icon blue-bg">TU</div>
+            <span class="score-lbl">Total Active Users</span>
+            <span class="score-val">12,845 ↑26%</span>
+          </div>
+          <div class="score-row">
+            <div class="score-icon light-bg">AM</div>
+            <span class="score-lbl">Active Matches This Month</span>
+            <span class="score-val">8,732 ↑32%</span>
+          </div>
+          <div class="score-row">
+            <div class="score-icon green-bg">BK</div>
+            <span class="score-lbl">Bookings This Month</span>
+            <span class="score-val">5,643 ↑24%</span>
+          </div>
+          <div class="score-row">
+            <div class="score-icon blue-bg">GP</div>
+            <span class="score-lbl">Gym Partners</span>
+            <span class="score-val">324 ↑18%</span>
+          </div>
+          <div class="score-big">
+            <div class="score-big-num">92<span style="font-size:24px;">%</span></div>
+            <div class="score-big-info">
+              <div class="label">Avg. Match Accuracy</div>
+              <div class="sub">AI Matching · Friction-Score Optimised · ↑22% vs Last Month</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS STRIP -->
+  <section class="section-blue">
+    <div class="container">
+      <div class="label-tag-white">The UK Fitness Membership Crisis</div>
+      <h2 class="section-h2 white">UK Gyms Are Losing Millions to<br>the Membership Trap.</h2>
+      <div class="section-divider divider-white"></div>
+      <p class="para-light" style="max-width:760px;">
+        The UK's £5.19 billion fitness sector serves over 11.5 million members, yet remains plagued by a systemic "membership trap"  where static, single-venue subscriptions fail to align with the reality of hybrid work and urban mobility. Nearly 50% of new members quit within six months. PayGymApp is the AI navigation layer that bridges this gap, turning gym access into guaranteed attendance.
+      </p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num">50%</div>
+          <div class="stat-lbl">New gym members quit within 6 months due to "Routine Friction"  costing the industry £1.2B annually in lost lifetime value</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">67%</div>
+          <div class="stat-lbl">Of UK members do not use their memberships with the frequency required to see health results or maintain commercial value</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">88%</div>
+          <div class="stat-lbl">Of independent gyms lack internal AI expertise to build routing and utilisation tools needed to stay competitive with chains</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">£7.4B</div>
+          <div class="stat-lbl">Annual cost of physical inactivity to the UK economy in lost productivity and healthcare burdens  every missed session matters</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLATFORM PREVIEW -->
+  <section class="platform-section">
+    <div class="container">
+      <div class="label-tag">Core Intelligence Modules</div>
+      <h2 class="section-h2 dark">Five Engines. One Complete AI Gym Navigation Platform.</h2>
+      <div class="section-divider divider-blue"></div>
+      <p class="para-dark platform-sub">
+        PayGymApp combines AI-Powered Matching, Routine-Resilient Routing, Friction Score Prediction, Post-Miss Recovery, and Adherence Memory into one unified SaaS platform  no-code, real-time, and data-driven.
+      </p>
+      <div class="platform-grid">
+
+        <!-- CARD 1 -->
+        <div class="platform-card">
+          <div class="platform-img-wrap">
+            <img src="g1.jpg" alt="AI Gym Matching" style="width:100%;height:100%;object-fit:cover;">
+          </div>
+          <div class="inner">
+            <div class="element-badge">Engine 01</div>
+            <h3>Powered Dynamic Gym Matching Engine</h3>
+            <p>AI matches users with the most suitable gyms based on goals, preferences, real-time location, and lifestyle  delivering frictionless access to the right venue, every time.</p>
+            <div class="more-text">
+              The core matching engine synthesises heterogeneous data from user movement, venue sensors, and behavioural history to create a Personal Fitness Context Graph (PFCG) for each user. Unlike traditional aggregators that rely on static proximity filters, the engine utilises commute-corridor intelligence and friction-score analysis to identify gyms as dynamic nodes within a user's daily movement patterns.
+            </div>
+            <button class="expand-btn" onclick="toggleCard(this)">Learn More</button>
+          </div>
+        </div>
+
+        <!-- CARD 2 -->
+        <div class="platform-card">
+          <div class="platform-img-wrap">
+            <img src="g2.jpg" alt="Routine-Resilient Routing" style="width:100%;height:100%;object-fit:cover;">
+          </div>
+          <div class="inner">
+            <div class="element-badge">Engine 02</div>
+            <h3>Routine-Resilient Routing Engine (RRRE)</h3>
+            <p>Continuously monitors for routine instability  travel, schedule changes  and dynamically reroutes users to alternative venues that preserve workout continuity.</p>
+            <div class="more-text">
+              The RRRE uses the Commute-Corridor Fitness Intelligence (CCFI) module to model gyms as nodes within a user's specific daily movement patterns. By analysing sequential decision-making data and Friction Scores, it predicts the likelihood of session completion before recommending a venue. When disruption is detected, it proactively suggests a partner gym near the user's current corridor to protect their weekly momentum.
+            </div>
+            <button class="expand-btn" onclick="toggleCard(this)">Learn More</button>
+          </div>
+        </div>
+
+        <!-- CARD 3 -->
+        <div class="platform-card">
+          <div class="platform-img-wrap">
+            <img src="g3.jpg" alt="Post-Miss Recovery" style="width:100%;height:100%;object-fit:cover;">
+          </div>
+          <div class="inner">
+            <div class="element-badge">Engine 03</div>
+            <h3>Post-Miss Recovery Recommendation Engine (PMRRE)</h3>
+            <p>Actively intervenes when a workout is missed  instantly calculating the most achievable "next-best" opportunity to minimise behavioural lapses and sustain long-term adherence.</p>
+            <div class="more-text">
+              When a session is missed (user "Refusal"), the PMRRE detects the lapse and instantly generates the most achievable next workout opportunity within the user's current mobility corridor. Rather than penalising missed sessions with financial fees, it provides an immediate, low-friction recovery path that stops the "downward spiral" of inactivity. Market data shows 50% of membership cancellations are preceded by a refusal event not recovered within 48 hours.
+            </div>
+            <button class="expand-btn" onclick="toggleCard(this)">Learn More</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY SECTION -->
+  <section class="why-section">
+    <div class="container">
+      <div class="label-tag">Why PayGymApp</div>
+      <h2 class="section-h2 dark">Built for the Navigation Era.<br>Not Just a Gym Finder with an AI Badge.</h2>
+      <div class="section-divider divider-blue"></div>
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-brain"></i></div>
+          <h4>AI-Driven Adherence Matching</h4>
+          <p>Moves beyond passive gym listings to a live decision layer that connects user intent, mobility corridors, and venue capacity in a synchronised navigation loop  acting rather than just searching.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-map-marked-alt"></i></div>
+          <h4>Commute-Corridor Intelligence</h4>
+          <p>Models gyms as dynamic nodes within a user's specific daily movement patterns  enabling "contextual insertion" of workouts into existing daily routines without "out-of-way" gym trips.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-shield-alt"></i></div>
+          <h4>Friction Score Protection</h4>
+          <p>The FSSP evaluates multi-dimensional resistance factors  travel effort, predicted crowd density, environmental conditions  to predict session completion likelihood before a recommendation is made.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-plug"></i></div>
+          <h4>Supply-Agnostic Access</h4>
+          <p>A flexible infrastructure layer that unifies independent gyms, school sports facilities, community leisure centres, and hotel wellness centres into a single intelligent access layer for the user.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-leaf"></i></div>
+          <h4>ESG & Carbon-Reduced Fitness</h4>
+          <p>Prioritises gym recommendations along existing travel paths, reducing carbon footprint associated with dedicated "out-of-way" gym trips and supporting the NHS Long Term Plan for preventative health.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-pound-sign"></i></div>
+          <h4>SME-Optimised for Independent Gyms</h4>
+          <p>Tiered SaaS from £40/month  giving independent UK gym operators enterprise-level AI routing and utilisation intelligence without the cost of proprietary hardware or data science teams.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- end page home -->
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE : ABOUT
+═══════════════════════════════════════════════ -->
+<div class="page" id="page-about">
+  <section class="about-hero">
+    <div class="container">
+      <div class="label-tag">About PayGymApp</div>
+      <h2 class="section-h2 dark">Built by a Founder Who Lived the Problem.<br><span style="color:var(--blue-dark);">Designed for the Navigation Era.</span></h2>
+      <div class="section-divider divider-blue"></div>
+      <p class="para-dark" style="max-width:680px;margin-bottom:40px;">PayGym Solutions Int. LTD is a first-of-its-kind AI-powered fitness infrastructure platform engineered to solve a systemic inefficiency in the UK health and fitness sector  the high friction between fragmented gym supply and the dynamic mobility of modern users. The platform's core innovation is the Powered Dynamic Gym Matching Engine, a sophisticated machine-learning system that shifts PayGym from a standard marketplace to an intelligent fitness navigation platform.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('contact')">Get in Touch</button>
+        <button class="btn-secondary" onclick="showPage('platform')">Explore Platform</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vision & Mission -->
+  <section class="section-light">
+    <div class="container">
+      <div class="label-tag">Vision & Mission</div>
+      <h2 class="section-h2 dark">To Be the Primary Global Infrastructure Layer<br>for Fitness Intelligence.</h2>
+      <div class="section-divider divider-blue"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:32px;">
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-eye"></i></div>
+          <h4>Our Vision</h4>
+          <p>We aspire to be the primary global infrastructure layer for fitness intelligence and the most trusted gym-matching platform in the UK  fostering a future in which geographical fragmentation and routine instability no longer hinder human health, allowing everyone to move through a world where the right workout is always within reach.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-bullseye"></i></div>
+          <h4>Our Mission</h4>
+          <p>To enable fitness seekers and independent operators to maximise workout consistency and venue utilisation by leveraging the Powered Dynamic Gym Matching Engine  an intelligent, disruption-aware navigation layer that uses advanced AI to remove the logistical barriers of modern life and promote long-term industry sustainability.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Values -->
+  <section class="section-alt">
+    <div class="container">
+      <div class="label-tag">Core Values</div>
+      <h2 class="section-h2 dark">What Drives Everything We Build</h2>
+      <div class="section-divider divider-blue"></div>
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-lightbulb"></i></div>
+          <h4>Innovation</h4>
+          <p>Continuous refinement of sequential decision-making models and mobility-aware AI to optimise gym routing and anticipate shifting urban movement patterns.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-crosshairs"></i></div>
+          <h4>Consistency</h4>
+          <p>Unwavering focus on actual attendance and long-term habit retention  moving beyond simple marketplace conversion to drive genuine behavioural health outcomes.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-users"></i></div>
+          <h4>Inclusivity</h4>
+          <p>Empowering under-digitised independent gyms, community centres, and local operators with the advanced utilisation tools needed to thrive alongside major national chains.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-tachometer-alt"></i></div>
+          <h4>Simplicity</h4>
+          <p>Delivering effortless fitness navigation by translating complex multi-dimensional data  such as real-time crowd density and commute corridors  into clear, personalised session recommendations.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-shield-alt"></i></div>
+          <h4>Resilience</h4>
+          <p>Building a disruption-aware ecosystem that preserves workout continuity, ensuring users never lose momentum due to routine instability, travel, or shifting daily schedules.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon"><i class="fas fa-lock"></i></div>
+          <h4>Data Integrity</h4>
+          <p>Privacy-by-Design architecture aligned with UK GDPR and the Data Protection Act 2018  ensuring user intent and travel patterns are tracked with explicit consent and high-level encryption.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Founder Section -->
+  <section class="section-light">
+    <div class="container">
+      <div class="label-tag">Founder Fit</div>
+      <h2 class="section-h2 dark">Exceptional Founder-Market-Product Fit</h2>
+      <div class="section-divider divider-blue"></div>
+      <div class="founders-grid">
+        <div class="founder-card">
+          <div class="founder-img">OE</div>
+          <h3>Obumneme Stanley Ezechukwu</h3>
+          <div class="role">Founder &amp; CEO · PayGym Solutions Int. LTD</div>
+          <p>Obumneme holds a First-Class Honours degree in Information Technology and Business Information Systems from Middlesex University and brings a high-velocity commercial background from Tide Platform LTD (UK) and Zenith Bank. His expertise in Fintech business development, combined with technical proficiency in network administration and database management, ensures that PayGymApp is built on a robust, scalable technical foundation.</p>
+          <p style="margin-top:12px;">Based in Watford, he has a lived understanding of the UK's high-density commuter hubs. His first degree in Medical Microbiology provides a fundamental understanding of the public health crisis, while his IT degree provides the tools to solve it. He views PayGymApp not just as a commercial tool, but as digital infrastructure capable of reducing the multi-billion pound burden of inactivity on the NHS.</p>
+         
+        </div>
+        <div class="founder-card">
+          <div class="founder-img" style="background:linear-gradient(135deg,var(--blue),var(--blue-light));">FP</div>
+          <h3>Founder–Product–Market Alignment</h3>
+          <div class="role">Why PayGymApp is Uniquely Positioned</div>
+          <p>There is a profound alignment between the founder's capabilities, the product design, and the market need. The UK fitness sector is desperate for an "Intelligence Layer" to solve the retention and participation crisis.</p>
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <div style="width:36px;height:36px;border-radius:8px;background:rgba(0,200,83,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-check" style="color:var(--accent);font-size:14px;"></i></div>
+              <div><strong style="font-size:13px;color:var(--text-dark);">Technical Mastery</strong><p style="font-size:12px;color:var(--text-muted);margin-top:2px;">SQL, CISCO & Microsoft certifications power the complex data ingestion pipelines and Graph-Based Contextual Reasoning (PFCG).</p></div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <div style="width:36px;height:36px;border-radius:8px;background:rgba(0,200,83,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-check" style="color:var(--accent);font-size:14px;"></i></div>
+              <div><strong style="font-size:13px;color:var(--text-dark);">Commercial Scalability</strong><p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Proven track record of opening 12,250 accounts at Zenith Bank and managing SME partnership networks at Tide UK.</p></div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <div style="width:36px;height:36px;border-radius:8px;background:rgba(0,200,83,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-check" style="color:var(--accent);font-size:14px;"></i></div>
+              <div><strong style="font-size:13px;color:var(--text-dark);">Regulatory Mindset</strong><p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Aligned with UK data privacy standards, NHS Long Term Plan, and the UK Government's National AI Strategy for SMEs.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div><!-- end page about -->
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE : PLATFORM
+═══════════════════════════════════════════════ -->
+<div class="page" id="page-platform">
+  <section style="background:linear-gradient(140deg,#EAF2FF 0%,#D6E8FF 50%,#B9F6CA 100%);padding:clamp(80px,12vw,120px) 0 clamp(60px,8vw,80px);">
+    <div class="container">
+      <div class="label-tag">Platform Intelligence</div>
+      <h2 class="section-h2 dark">Five Proprietary Engines.<br><span style="color:var(--blue-dark);">One Intelligent Navigation Layer.</span></h2>
+      <div class="section-divider divider-blue"></div>
+      <p class="para-dark" style="max-width:680px;margin-bottom:40px;">PayGymApp's Powered Dynamic Gym Matching Engine is not a marketplace  it is an intelligent fitness navigation layer. Unlike competitors that offer static search and booking, PayGymApp integrates mobility modelling, behavioural memory, and proactive recovery in one complexity-agnostic platform tailored for the modern UK hybrid worker.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('contact')">Request Demo →</button>
+        <button class="btn-secondary" onclick="showPage('pricing')">View Pricing</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full Platform Grid -->
+  <section class="section-light">
+    <div class="container">
+      <div class="label-tag">Core Engine Suite</div>
+      <h2 class="section-h2 dark">All Five Engines Explained</h2>
+      <div class="section-divider divider-blue"></div>
+      <div class="platform-grid" style="margin-top:44px;">
+
+        <div class="platform-card">
+          <div class="platform-img-wrap"><img src="g4.jpg" alt="Matching Engine" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></div>
+          <div class="inner">
+            <div class="element-badge">Engine 01</div>
+            <h3>Powered Dynamic Gym Matching Engine</h3>
+            <p>The core innovation  a sophisticated ML system that models gyms as dynamic nodes within a user's specific daily movement patterns, replacing static proximity filters entirely.</p>
+            <div class="more-text">Creates a Personal Fitness Context Graph (PFCG) for each user, synthesising data from user movement, venue sensors, and behavioural history. Evaluates multi-dimensional resistance factors including travel effort, crowd density, and historical equipment availability before making any recommendation.</div>
+            <button class="expand-btn" onclick="toggleCard(this)">Learn More</button>
+          </div>
+        </div>
+
+        <div class="platform-card">
+          <div class="platform-img-wrap"><img src="g5.jpg" alt="RRRE Routing" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></div>
+          <div class="inner">
+            <div class="element-badge">Engine 02</div>
+            <h3>Routine-Resilient Routing Engine (RRRE)</h3>
+            <p>Continuously monitors for routine instability and dynamically reroutes users to alternative venues that preserve workout continuity  the first system to treat gym selection as a sequential navigation problem.</p>
+            <div class="more-text">The RRRE is trained on UK urban mobility corridors and hybrid work patterns. Replicating this would require competitors to re-engineer their entire search architecture from "inventory-listing" to "behavioural-routing"  a process requiring years of data collection on user transit behaviours and session-specific intent.</div>
+            <button class="expand-btn" onclick="toggleCard(this)">Learn More</button>
+          </div>
+        </div>
+
+        <div class="platform-card">
+          <div class="platform-img-wrap"><img src="g6.jpg" alt="Friction Score Analytics" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></div>
+          <div class="inner">
+            <div class="element-badge">Engine 03</div>
+            <h3>Friction Score-Based Session Prediction (FSSP)</h3>
+            <p>Evaluates the "intent" and "resistance" of each potential workout  predicting session completion likelihood before a recommendation is made, not after a booking is abandoned.</p>
+            <div class="more-text">Most competitors operate on a "hope-and-pray" model, assuming that if a user sees a gym, they will attend. PayGymApp's FSSP module identifies the "path of least resistance" for the user by synthesising real-time crowd density, travel effort, and historical equipment availability data from partner gyms.</div>
+            <button class="expand-btn" onclick="toggleCard(this)">Learn More</button>
+          </div>
+        </div>
+
+        <div class="platform-card">
+          <div class="platform-img-wrap"><img src="g7.jpg" alt="Post-Miss Recovery" style="width:100%;height:100%;object-fit:cover;"></div>
+          <div class="inner">
+            <div class="element-badge">Engine 04</div>
+            <h3>Post-Miss Recovery Recommendation Engine (PMRRE)</h3>
+            <p>Actively manages user "refusal"  detecting a behavioural lapse and instantly recalculating the most achievable next-best opportunity to minimise the duration of the habit break.</p>
+            <div class="more-text">PayGymApp is the only platform with a dedicated PMRRE. When the system detects a user refusal (a missed session), it does not merely log a zero  it actively re-calculates the most achievable "next-best" opportunity within the user's current mobility corridor. Recovery data provides clarification of user behaviour to B2B insurers and corporate wellness partners.</div>
+            <button class="expand-btn" onclick="toggleCard(this)">Learn More</button>
+          </div>
+        </div>
+
+        <div class="platform-card">
+          <div class="platform-img-wrap"><img src="g8.jpg" alt="Adherence Memory Engine" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></div>
+          <div class="inner">
+            <div class="element-badge">Engine 05</div>
+            <h3>Adherence Memory Engine (AME)</h3>
+            <p>Maintains a long-term behavioural memory that identifies specific environments and times where a user is historically most likely to succeed or fail  enabling deep personalisation of recommendations.</p>
+            <div class="more-text">The AME creates powerful network effects  as more users log sessions across the fragmented supply network, the graph learns non-obvious correlations between specific environments and successful attendance. For example: a user is 40% more likely to attend if a squat rack is predicted to be free at 6:00 PM in a specific neighbourhood. This proprietary dataset becomes a massive barrier to entry for competitors.</div>
+            <button class="expand-btn" onclick="toggleCard(this)">Learn More</button>
+          </div>
+        </div>
+
+        <div class="platform-card">
+          <div class="platform-img-wrap"><img src="g9.jpg" alt="B2B Analytics Dashboard" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></div>
+          <div class="inner">
+            <div class="element-badge">Engine 06</div>
+            <h3>Engagement-Useful Disclosure Analytics</h3>
+            <p>Automatically prepares data for corporate wellbeing partners and insurers  proving actual attendance and health-adherence ROI with audit-ready rigour aligned to 2025 UK SRS standards.</p>
+            <div class="more-text">For gym partners, PayGymApp acts as a yield-management tool, routing marginal demand into underused time slots. The Personal Fitness Context Graph (PFCG) allows independent operators to demonstrate "engagement-useful" data to corporate wellbeing partners and insurers  fulfilling the social "S" pillar of modern ESG reporting.</div>
+            <button class="expand-btn" onclick="toggleCard(this)">Learn More</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Competitor Comparison -->
+  <section class="section-alt">
+    <div class="container">
+      <div class="label-tag">Competitive Positioning</div>
+      <h2 class="section-h2 dark">PayGymApp vs The Market  The Intelligence Layer Gap</h2>
+      <div class="section-divider divider-blue"></div>
+      <p class="para-dark" style="max-width:680px;margin-bottom:0;">As of 2026, the UK market is saturated with "Access Platforms" (Hussle) and "Subscription Chains" (PureGym), yet there is a glaring void for a Navigation Layer. Competitors offer "rear-view mirror" data  logging sessions that have already happened. PayGymApp shifts the model to Active Prevention.</p>
+      <div class="comp-table-wrap">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Feature / Capability</th>
+              <th>Hussle (EGYM)</th>
+              <th>ClassPass</th>
+              <th>PureGym / Gym Group</th>
+              <th>Google Maps / Manual</th>
+              <th>PayGymApp (Proposed)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>AI-Driven Real-Time Adherence Matching</td><td class="no">No (Static search)</td><td class="no">Partial (Yield focused)</td><td class="no">No (Siloed data)</td><td class="no">No (Navigation only)</td><td class="yes highlight-col">✓ Multi-source intent & friction detection</td></tr>
+            <tr><td>Predictive Routine Stability (Habit Survival)</td><td class="no">No (Transactional)</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="yes highlight-col">✓ Predictive models for session completion</td></tr>
+            <tr><td>UK-Specific Commute Corridor Modelling</td><td class="no">No (Radius-based)</td><td class="no">No</td><td class="no">No</td><td class="no">Yes (Basic transit)</td><td class="yes highlight-col">✓ Focused on UK urban mobility corridors (CCFI)</td></tr>
+            <tr><td>Post-Miss Recovery Engine (PMRRE)</td><td class="no">No</td><td class="no">No (Financial penalty)</td><td class="no">No</td><td class="no">No</td><td class="yes highlight-col">✓ Embedded recovery logic for user "Refusal"</td></tr>
+            <tr><td>Sparse Data Handling (Messy Schedules)</td><td class="no">Limited</td><td class="no">Limited</td><td class="no">Limited</td><td class="no">No</td><td class="yes highlight-col">✓ Adaptive Sparse-to-Dense ML models</td></tr>
+            <tr><td>Federated Adherence Network (AME)</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="yes highlight-col">✓ Anonymised cross-venue trend sharing</td></tr>
+            <tr><td>B2B Health ROI Audit-Ready Reports</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="yes highlight-col">✓ ESG-ready adherence analytics</td></tr>
+            <tr><td>Decision Support Pipeline</td><td class="no">Search-based</td><td class="no">Booking-based</td><td class="no">Facility-based</td><td class="no">Manual</td><td class="yes highlight-col">✓ Forecast-Route-Recover automated pipeline</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div><!-- end page platform -->
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE : MARKET
+═══════════════════════════════════════════════ -->
+<div class="page" id="page-market">
+  <section style="background:linear-gradient(140deg,#EAF2FF 0%,#D6E8FF 50%,#B9F6CA 100%);padding:clamp(80px,12vw,120px) 0 clamp(60px,8vw,80px);">
+    <div class="container">
+      <div class="label-tag">Market Analysis</div>
+      <h2 class="section-h2 dark">A £5.19 Billion Sector in Crisis.<br><span style="color:var(--blue-dark);">PayGymApp is the Solution.</span></h2>
+      <div class="section-divider divider-blue"></div>
+      <p class="para-dark" style="max-width:680px;margin-bottom:40px;">The UK health and fitness sector reached a record £5.19 billion in revenue in 2024 with over 11.5 million members, yet remains plagued by systemic fragility. The global AI in Digital Fitness market was estimated at USD 28.5 billion in 2024, projected to grow at 21.4% annually through 2034. PayGymApp targets this critical intelligence gap with affordable, retrofit-ready navigation infrastructure.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('contact')">Request Demo →</button>
+        <button class="btn-secondary" onclick="showPage('pricing')">View Pricing</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-light">
+    <div class="container">
+      <div class="label-tag">Market Data & Intelligence</div>
+      <h2 class="section-h2 dark">The Numbers Behind the Opportunity</h2>
+      <div class="section-divider divider-blue"></div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h4>UK Fitness Market by Segment  SAM (£M)</h4>
+          <p>Target addressable market across UK fitness infrastructure segments</p>
+          <div class="chart-wrap"><canvas id="chartSector"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h4>Key Pain Points  UK Fitness Seekers</h4>
+          <p>Primary challenges driving adoption of PayGymApp navigation engine</p>
+          <div class="chart-wrap"><canvas id="chartRootCause"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h4>PayGymApp vs Competitors  Capability Radar</h4>
+          <p>Platform capabilities vs existing market alternatives</p>
+          <div class="chart-wrap"><canvas id="chartRadar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h4>Global AI Fitness Market Growth 2022–2034</h4>
+          <p>Global market (USD B) + UK AI fitness adoption trajectory (%)</p>
+          <div class="chart-wrap"><canvas id="chartGrowth"></canvas></div>
+        </div>
+      </div>
+      <div class="charts-grid" style="grid-template-columns:1fr;margin-top:32px;">
+        <div class="chart-card">
+          <h4>Platform Feature Comparison  PayGymApp vs Market Average</h4>
+          <p>Capability scores across key navigation intelligence dimensions (out of 100)</p>
+          <div class="chart-wrap"><canvas id="chartPerf"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Revenue Projections -->
+  <section class="section-blue">
+    <div class="container">
+      <div class="label-tag-white">Financial Projections</div>
+      <h2 class="section-h2 white">3-Year Revenue Trajectory</h2>
+      <div class="section-divider divider-white"></div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num">£67K</div>
+          <div class="stat-lbl">Year 1 Revenue · 150 active subscribers · London & Watford pilots · SaaS + IoT Node fees</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">£331K</div>
+          <div class="stat-lbl">Year 2 Revenue · 100+ gym partners · Full UK launch · £49K net profit · B2B corporate integrations</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">£669K</div>
+          <div class="stat-lbl">Year 3 Revenue · 300+ UK gym locations · £121K net profit · EU pilots in Germany</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">20+</div>
+          <div class="stat-lbl">High-value UK-based AI and operations roles created by Year 5 at platform maturity</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div><!-- end page market -->
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE: PROCESS
+═══════════════════════════════════════════════ -->
+<div class="page" id="page-process">
+  <section style="background:linear-gradient(140deg,#EAF2FF 0%,#D6E8FF 50%,#B9F6CA 100%);padding:clamp(80px,12vw,120px) 0 clamp(60px,8vw,80px);">
+    <div class="container">
+      <div class="label-tag">How It Works</div>
+      <h2 class="section-h2 dark">From Routine Disruption<br>to <span style="color:var(--blue-dark);">Intelligent Gym Navigation</span></h2>
+      <div class="section-divider divider-blue"></div>
+      <p class="para-dark" style="max-width:680px;margin-bottom:40px;">PayGymApp operates as a closed-loop fitness intelligence lifecycle  profiling, routing, predicting, intervening, recovering, and continuously evolving each user's fitness navigation  so every session recommendation is grounded in real behavioural intelligence, not guesswork or reactive searching.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('contact')">Request a Demo →</button>
+        <button class="btn-secondary" onclick="showPage('platform')">Explore Engines</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-light" style="padding-top:clamp(60px,8vw,96px);">
+    <div class="container">
+      <div class="label-tag">The 6-Phase Fitness Navigation Lifecycle</div>
+      <h2 class="section-h2 dark">A Complete Navigation Intelligence Loop  Not Just a Gym Finder</h2>
+      <div class="section-divider divider-blue"></div>
+
+      <!-- Phase 1 -->
+      <div class="process-step">
+        <div>
+          <div class="step-num">Phase 01 · Profile</div>
+          <h3 class="step-h3">Build Your Fitness Context Baseline</h3>
+          <p class="step-p">PayGymApp ingests user data  fitness goals, preferences, lifestyle, commute corridors, and historical workout patterns  to build a comprehensive "Personal Fitness Context Graph (PFCG)." The platform then establishes baseline Friction Scores and Mobility Corridor maps.</p>
+          <p class="step-p">The profiling phase surfaces the hidden friction in a user's daily routine  giving a precise, data-driven view of their "Routine Instability Zones" before any navigation strategy is deployed.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <span class="risk-badge risk-blue"><span class="risk-dot"></span>Automated PFCG Setup</span>
+            <span class="risk-badge risk-light"><span class="risk-dot"></span>Baseline Friction Score Report</span>
+            <span class="risk-badge risk-green"><span class="risk-dot"></span>Zero Code Required</span>
+          </div>
+        </div>
+        <div class="step-img">
+          <img src="g10.jpg" alt="User Profiling and Context Graph" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+      </div>
+
+      <!-- Phase 2 -->
+      <div class="process-step">
+        <div class="step-img">
+          <img src="g11.jpg" alt="Real-Time Gym Monitoring" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div>
+          <div class="step-num">Phase 02 · Monitor</div>
+          <h3 class="step-h3">Real-Time Gym Availability & Capacity Monitoring</h3>
+          <p class="step-p">The Multi-Source Data Ingestion Engine ingests live signals from gym management systems  tracking crowd density, equipment availability, class schedules, and real-time capacity on a continuous basis. Automated alerts flag high-friction situations the moment they emerge.</p>
+          <p class="step-p">Think of it as a 24/7 fitness intelligence layer watching every gym signal  objective, continuous, and immediately actionable.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <span class="risk-badge risk-blue"><span class="risk-dot"></span>Live Capacity Dashboard</span>
+            <span class="risk-badge risk-light"><span class="risk-dot"></span>Automated Busyness Alerts</span>
+            <span class="risk-badge risk-blue"><span class="risk-dot"></span>GMS API Integration</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3 -->
+      <div class="process-step">
+        <div>
+          <div class="step-num">Phase 03 · Predict</div>
+          <h3 class="step-h3">Friction Score Prediction  Catch Barriers Before They Cause Drop-Out</h3>
+          <p class="step-p">The FSSP engine cross-checks the user's current mobility context against predicted gym conditions. Travel delay? Crowded venue? Equipment unavailable? The FSSP catches them all and automatically constructs "Routine-Resilient" notifications with personalised alternatives before "decision fatigue" sets in.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <span class="risk-badge risk-green"><span class="risk-dot"></span>Automated Friction Detection</span>
+            <span class="risk-badge risk-blue"><span class="risk-dot"></span>Proactive Rerouting Alerts</span>
+          </div>
+        </div>
+        <div class="step-img">
+          <img src="g12.jpg" alt="Friction Score Prediction" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+      </div>
+
+      <!-- Phase 4 -->
+      <div class="process-step">
+        <div class="step-img">
+          <img src="g13.jpg" alt="Intelligent Gym Routing" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div>
+          <div class="step-num">Phase 04 · Route</div>
+          <h3 class="step-h3">Intelligent Routing  Matching to the Right Gym in the Right Corridor</h3>
+          <p class="step-p">When disruption is detected, the Routine-Resilient Routing Engine automatically identifies a partner gym embedded within the user's current commute corridor  matching their historical equipment preferences and availability to protect their weekly momentum.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <span class="risk-badge risk-blue"><span class="risk-dot"></span>Commute-Corridor Matching</span>
+            <span class="risk-badge risk-light"><span class="risk-dot"></span>Equipment Preference Filtering</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 5 -->
+      <div class="process-step">
+        <div>
+          <div class="step-num">Phase 05 · Recover</div>
+          <h3 class="step-h3">Post-Miss Recovery  Minimise Lapse Duration to Zero</h3>
+          <p class="step-p">The PMRRE enables anonymised "Refusal Recovery" benchmarks  when a session is missed, the system instantly detects the behavioural lapse and generates the most achievable next-best workout within 2 hours, minimising the duration of the habit break and stopping the "downward spiral" of inactivity.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <span class="risk-badge risk-blue"><span class="risk-dot"></span>Automated Lapse Detection</span>
+            <span class="risk-badge risk-green"><span class="risk-dot"></span>Next-Best Session Recommendation</span>
+          </div>
+        </div>
+        <div class="step-img">
+          <img src="g14.jpg" alt="Post-Miss Recovery Engine" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+      </div>
+
+      <!-- Phase 6 -->
+      <div class="process-step">
+        <div class="step-img">
+          <img src="g15.jpg" alt="KPI Reporting and Analytics" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div>
+          <div class="step-num">Phase 06 · Report</div>
+          <h3 class="step-h3">KPI-Style Reporting  From Adherence Data to Strategic Decisions</h3>
+          <p class="step-p">Every insight is delivered as a prioritised, KPI-style Adherence Performance Report  not raw data exports. Gym partners receive Utilisation Scores, Member Retention metrics, Off-Peak Demand alerts, and ranked action items ready for immediate deployment. Corporate clients receive audit-ready B2B Health ROI reports.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <span class="risk-badge risk-blue"><span class="risk-dot"></span>Adherence & Utilisation Scores</span>
+            <span class="risk-badge risk-light"><span class="risk-dot"></span>Audit-Ready ESG Reports</span>
+            <span class="risk-badge risk-green"><span class="risk-dot"></span>Prioritised Action Items</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div><!-- end page process -->
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE : FAQ
+═══════════════════════════════════════════════ -->
+<div class="page" id="page-faq">
+  <section style="background:linear-gradient(140deg,#EAF2FF 0%,#D6E8FF 60%,#B9F6CA 100%);padding:clamp(80px,12vw,120px) 0 clamp(60px,8vw,80px);">
+    <div class="container">
+      <div class="label-tag">FAQ</div>
+      <h2 class="section-h2 dark">Frequently Asked Questions</h2>
+      <div class="section-divider divider-blue"></div>
+      <p class="para-dark" style="max-width:600px;">Everything you need to know about PayGymApp and what the AI Gym Matching Engine means for your fitness consistency and gym partner revenue.</p>
+    </div>
+  </section>
+
+  <section class="section-light">
+    <div class="container" style="max-width:840px;">
+      <div class="faq-wrap">
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)"><h4>What is PayGymApp and why do I need it?</h4><span class="faq-icon">+</span></div>
+          <div class="faq-body">PayGymApp is an AI-powered dynamic gym matching and navigation platform  not a static gym finder. Rather than simply listing gyms near you, it uses your commute corridors, fitness goals, and behavioural history to intelligently match you with the right venue at the right time, predict barriers before they cause you to miss a session, and actively recover you after a lapse. It is the difference between a map and a GPS that adapts to your life.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)"><h4>How is PayGymApp different from Hussle or ClassPass?</h4><span class="faq-icon">+</span></div>
+          <div class="faq-body">Hussle and ClassPass are "Access Platforms"  they solve for gym access but ignore the logistical complexity of your daily routine. PayGymApp is a "Navigation Layer"  it solves for actual attendance. Hussle offers static search; ClassPass penalises missed sessions with financial fees. PayGymApp proactively reroutes you to a better venue when your routine is disrupted and actively recovers you after a missed session  treating your lapse as a data point for intervention, not a lost revenue event.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)"><h4>What is the Friction Score and how does it work?</h4><span class="faq-icon">+</span></div>
+          <div class="faq-body">The Friction Score-Based Session Prediction (FSSP) evaluates the multi-dimensional "resistance" of a potential workout before a recommendation is made. It analyses factors including travel effort (TfL integration, walking distance), predicted crowd density at the venue, historical equipment availability, and your prior cancellation behaviour patterns. A high Friction Score triggers proactive rerouting notifications  showing you a lower-friction alternative before decision fatigue sets in.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)"><h4>What happens when I miss a workout session?</h4><span class="faq-icon">+</span></div>
+          <div class="faq-body">The Post-Miss Recovery Recommendation Engine (PMRRE) actively intervenes. Within 2 hours of a detected lapse, it recalculates the most achievable next-best workout opportunity within your current mobility corridor  based on your historical preferences, current location, and live gym availability. Market research shows that every missed session reduces the probability of the next session by 25%; PayGymApp's PMRRE is specifically designed to stop this downward spiral before it leads to membership abandonment.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)"><h4>How does PayGymApp benefit independent gym operators?</h4><span class="faq-icon">+</span></div>
+          <div class="faq-body">PayGymApp acts as a yield-management tool for independent gym partners  routing marginal demand into underused off-peak time slots and providing deep-graph analytics on member behaviour. Independent gym operators report that 30–40% of their capacity remains unmonetised during off-peak hours. PayGymApp's dynamic routing engine directly addresses this, providing the AI-driven matching capabilities previously reserved for major national chains. Partners also benefit from Secure Ingestion Node setup (IoT-enabled gateways), B2B Adherence Reports, and audit-ready ESG data.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)"><h4>Is my data safe with PayGymApp?</h4><span class="faq-icon">+</span></div>
+          <div class="faq-body">Absolutely. PayGymApp is built on a Privacy-by-Design architecture and is fully compliant with UK GDPR and the Data Protection Act 2018. All sensitive health and mobility data is tracked with explicit consent and high-level encryption. The founder's professional certifications in SQL Database Administration and CISCO/Microsoft Network Security ensure that all technical integrations with gym management systems maintain data integrity and regulatory transparency. All B2B adherence data shared with corporate partners is anonymised and audit-ready.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)"><h4>What is the pricing for PayGymApp?</h4><span class="faq-icon">+</span></div>
+          <div class="faq-body">PayGymApp operates a tiered SaaS model with three consumer subscription plans: Starter (£40/month) for casual users with basic multi-gym access; Professional (£110/month) for hybrid professionals with full RRRE routing and Commute-Corridor Intelligence; and Elite (£400/month custom) for corporate teams with PMRRE, Verified Adherence Reporting, and B2B Health ROI Benchmarking. Independent gym partners pay a one-time Secure Ingestion Node setup of £450 per gym implementation. B2B corporate integrations are priced from £500–£2,500 based on employee count.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)"><h4>What are PayGymApp's growth plans?</h4><span class="faq-icon">+</span></div>
+          <div class="faq-body">PayGymApp is structured in three phases: Phase 1 (Year 1) launches in London and Watford with 10–15 independent gym partners targeting hybrid professionals; Phase 2 (Year 2) expands nationally to 100+ UK gym partners across Birmingham, Manchester, and Bristol, with full B2B corporate wellness integrations; Phase 3 (Year 3+) scales internationally to Germany and North America  targeting the high-friction commuter corridors of NYC, Chicago, and Toronto. By Year 5, the platform aims to serve 1,000+ international fitness venues with 20+ UK-based jobs created.</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div><!-- end page faq -->
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE : PRICING
+═══════════════════════════════════════════════ -->
+<div class="page" id="page-pricing">
+  <section style="background:linear-gradient(140deg,#EAF2FF 0%,#D6E8FF 50%,#B9F6CA 100%);padding:clamp(80px,12vw,120px) 0 clamp(60px,8vw,80px);">
+    <div class="container">
+      <div class="label-tag">Pricing & Plans</div>
+      <h2 class="section-h2 dark">Flexible Plans for Every Fitness Journey</h2>
+      <div class="section-divider divider-blue"></div>
+      <p class="para-dark" style="max-width:600px;">From casual gym-goers to corporate wellness teams and independent gym operators  PayGymApp has a tiered SaaS plan that delivers measurable fitness adherence ROI.</p>
+    </div>
+  </section>
+
+  <section class="section-light">
+    <div class="container">
+      <div class="label-tag">Consumer Plans (B2C)</div>
+      <h2 class="section-h2 dark">Choose Your Navigation Level</h2>
+      <div class="section-divider divider-blue"></div>
+      <div class="pricing-grid">
+
+        <div class="price-card">
+          <div class="price-tier">Starter</div>
+          <div class="price-title">Basic Navigator</div>
+          <div class="price-amount">£40<span>/month</span></div>
+          <div class="price-desc">For casual gym users and local residents who want flexible multi-gym access without the complexity.</div>
+          <ul class="price-features">
+            <li>Multi-gym access to independent local venues</li>
+            <li>Manual proximity search</li>
+            <li>Basic habit tracking dashboard</li>
+            <li>Gym availability notifications</li>
+            <li>UK GDPR compliant data storage</li>
+          </ul>
+          <button class="btn-secondary" style="width:100%;justify-content:center;" onclick="showPage('contact')">Get Started</button>
+        </div>
+
+        <div class="price-card featured">
+          <div class="featured-label">Most Popular</div>
+          <div class="price-tier">Professional</div>
+          <div class="price-title">Intelligent Navigator</div>
+          <div class="price-amount">£110<span>/month</span></div>
+          <div class="price-desc">For hybrid professionals and commuters who need predictive AI routing to maintain consistent fitness habits.</div>
+          <ul class="price-features">
+            <li>Routine-Resilient Routing Engine (RRRE)</li>
+            <li>Commute-Corridor Fitness Intelligence (CCFI)</li>
+            <li>Friction Score-Based Session Prediction (FSSP)</li>
+            <li>Intent Clarification & proactive rerouting</li>
+            <li>Deep Commute-Corridor integration (TfL)</li>
+            <li>Advanced adherence analytics dashboard</li>
+            <li>Priority gym matching in 300+ UK venues</li>
+          </ul>
+          <button class="btn-primary" style="width:100%;justify-content:center;" onclick="showPage('contact')">Get Started</button>
+        </div>
+
+        <div class="price-card">
+          <div class="price-tier">Elite</div>
+          <div class="price-title">Enterprise Navigator</div>
+          <div class="price-amount">£400<span>/month+</span></div>
+          <div class="price-desc">For corporate teams and multi-site operators who need full AI navigation with B2B health ROI benchmarking.</div>
+          <ul class="price-features">
+            <li>Full PMRRE (Post-Miss Recovery) automation</li>
+            <li>Automated session rescheduling</li>
+            <li>Verified Attendance reporting</li>
+            <li>B2B Health ROI Benchmarking for insurers</li>
+            <li>ESG audit-ready adherence reports</li>
+            <li>Corporate wellness portal API integration</li>
+            <li>Custom team dashboards & admin access</li>
+            <li>Dedicated account manager</li>
+          </ul>
+          <button class="btn-secondary" style="width:100%;justify-content:center;" onclick="showPage('contact')">Contact Sales</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- B2B / Gym Partner Pricing -->
+  <section class="section-alt">
+    <div class="container">
+      <div class="label-tag">Gym Partner & B2B Plans</div>
+      <h2 class="section-h2 dark">For Independent Gyms & Corporate Wellness</h2>
+      <div class="section-divider divider-blue"></div>
+      <div class="pricing-grid">
+
+        <div class="price-card">
+          <div class="price-tier">Gym Partner</div>
+          <div class="price-title">Secure Ingestion Node</div>
+          <div class="price-amount">£450<span> one-time</span></div>
+          <div class="price-desc">IoT-enabled gateway for independent gyms to monitor real-time facility capacity and equipment utilisation.</div>
+          <ul class="price-features">
+            <li>Secure IoT data gateway setup</li>
+            <li>Real-time capacity & busyness signals</li>
+            <li>Equipment availability tracking</li>
+            <li>Integration with major GMS platforms</li>
+            <li>Off-peak demand routing analytics</li>
+            <li>15–25% increase in off-peak utilisation</li>
+          </ul>
+          <button class="btn-secondary" style="width:100%;justify-content:center;" onclick="showPage('contact')">Partner With Us</button>
+        </div>
+
+        <div class="price-card featured">
+          <div class="featured-label">B2B Most Popular</div>
+          <div class="price-tier">Corporate Wellness</div>
+          <div class="price-title">B2B Corporate Integration</div>
+          <div class="price-amount">£500<span>–£2,500</span></div>
+          <div class="price-desc">Expert implementation and custom API integration for corporate wellness portals and employee benefit schemes.</div>
+          <ul class="price-features">
+            <li>Custom API integration with wellness portals</li>
+            <li>Employee benefit scheme connection</li>
+            <li>Verified Attendance reporting for HR</li>
+            <li>ESG compliance data for social reporting</li>
+            <li>Insurance referral eligibility analytics</li>
+            <li>Onboarding support & training</li>
+            <li>Scalable by employee count</li>
+          </ul>
+          <button class="btn-primary" style="width:100%;justify-content:center;" onclick="showPage('contact')">Get Started</button>
+        </div>
+
+        <div class="price-card">
+          <div class="price-tier">Analytics</div>
+          <div class="price-title">B2B Adherence Reports</div>
+          <div class="price-amount">£1,200<span>–£3,500/yr</span></div>
+          <div class="price-desc">Premium adherence benchmarking, habit-resilience audits, and Verified Attendance insights for HR departments and insurers.</div>
+          <ul class="price-features">
+            <li>Quarterly adherence benchmark reports</li>
+            <li>Habit-resilience audit scores</li>
+            <li>Verified Attendance data (audit-ready)</li>
+            <li>Health ROI modelling for insurers</li>
+            <li>Refusal-Recovery analytics</li>
+            <li>UK SRS-aligned social impact disclosures</li>
+          </ul>
+          <button class="btn-secondary" style="width:100%;justify-content:center;" onclick="showPage('contact')">Contact Sales</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div><!-- end page pricing -->
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE : CONTACT
+═══════════════════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <section class="contact-hero">
+    <div class="container">
+      <div class="label-tag">Contact PayGymApp</div>
+      <h2 class="section-h2 dark">Let's Build Smarter Fitness Together</h2>
+      <div class="section-divider divider-blue"></div>
+      <p class="para-dark" style="max-width:600px;">Whether you're a fitness seeker looking for smarter gym navigation, an independent gym operator seeking AI-driven utilisation tools, or a corporate HR team needing audit-ready wellness data  PayGymApp has a solution. Book a personalised platform demo today.</p>
+    </div>
+  </section>
+
+  <section class="section-light">
+    <div class="container">
+      <div class="contact-wrap">
+
+        <!-- CONTACT FORM -->
+        <div class="contact-form">
+          <h3>Book Your Platform Demo</h3>
+          <p>Fill in your details and our Gym Success team will contact you within 24 hours.</p>
+
+          <form action="https://api.web3forms.com/submit" method="POST">
+            <input type="hidden" name="access_key" value="fa6a4c8a-f377-471b-87f2-3c374c57d017">
+            <input type="hidden" name="subject" value="New PayGymApp Demo Request">
+            <input type="hidden" name="from_name" value="PayGymApp Website">
+
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" name="name" placeholder="Your full name" required>
+            </div>
+
+            <div class="form-group">
+              <label>Email Address *</label>
+              <input type="email" name="email" placeholder="your@email.co.uk" required>
+            </div>
+
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" name="phone" placeholder="+44 7XXX XXXXXX">
+            </div>
+
+            <div class="form-group">
+              <label>Organisation / Gym Name</label>
+              <input type="text" name="organisation" placeholder="Your gym, company, or organisation name">
+            </div>
+
+            <div class="form-group">
+              <label>I Am A</label>
+              <select name="user_type">
+                <option>Fitness Seeker / Individual Member</option>
+                <option>Independent Gym Owner / Operator</option>
+                <option>Corporate HR / Wellness Manager</option>
+                <option>Community Leisure Centre</option>
+                <option>Health Insurer / Wellbeing Provider</option>
+                <option>Investor / Partnership Enquiry</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>What are you most interested in?</label>
+              <textarea name="message" placeholder="Tell us about your fitness challenges, gym network, or the PayGymApp features you'd like to explore..." required></textarea>
+            </div>
+
+            <button class="btn-primary" style="width:100%;justify-content:center;" type="submit">
+              Request Demo →
+            </button>
+          </form>
+        </div>
+
+        <!-- CONTACT INFO -->
+        <div class="contact-info">
+          <h3>Why Book a Demo?</h3>
+          <p>Our personalised demos show your fitness context baseline, a live Friction Score analysis of your current gym routine, and how the Routine-Resilient Routing Engine (RRRE), Post-Miss Recovery Recommendation Engine (PMRRE), and Commute-Corridor Fitness Intelligence (CCFI) work together to increase session completion, reduce habit lapses, and convert off-peak gym capacity into revenue. Every demo is tailored to your specific workflow and challenges.</p>
+
+          <div class="contact-detail">
+            <div class="icon"><i class="fas fa-envelope"></i></div>
+            <div class="text">
+              <strong>Email Us</strong>
+              <span>paygymappuk@outlook.com</span>
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="icon"><i class="fas fa-phone"></i></div>
+            <div class="text">
+              <strong>Phone</strong>
+              <span>+44 07760622608 · Obumneme Stanley Ezechukwu</span>
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="text">
+              <strong>UK Headquarters</strong>
+              <span>Watford &amp; London, United Kingdom</span>
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="icon"><i class="fas fa-clock"></i></div>
+            <div class="text">
+              <strong>Response Time</strong>
+              <span>Within 24 hours · Mon–Fri 9am–6pm GMT</span>
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="text">
+              <strong>Data Privacy</strong>
+              <span>UK GDPR · Data Protection Act 2018 · Privacy by Design</span>
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="icon"><i class="fas fa-certificate"></i></div>
+            <div class="text">
+              <strong>Registered Company</strong>
+              <span>PayGym Solutions Int. LTD · England &amp; Wales</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div><!-- end page contact -->
+
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">PayGym<span>App</span></div>
+        <p class="footer-desc">The UK's first AI-Powered Dynamic Gym Matching & Navigation Engine  connecting fitness enthusiasts with the perfect gym based on their goals, commute corridors, and lifestyle. Better Matches. Higher Retention. Stronger Gyms. Healthier Communities.</p>
+        <div class="footer-badges">
+          <span class="footer-badge">UK GDPR Compliant</span>
+          <span class="footer-badge">NHS Long Term Plan Aligned</span>
+          <span class="footer-badge">UK SRS 2025 Compliant</span>
+          <span class="footer-badge">AI-Powered</span>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Platform</div>
+        <div class="footer-col">
+          <a onclick="showPage('platform')">Powered Dynamic Matching Engine</a>
+          <a onclick="showPage('platform')">Routine-Resilient Routing (RRRE)</a>
+          <a onclick="showPage('platform')">Friction Score Prediction (FSSP)</a>
+          <a onclick="showPage('platform')">Post-Miss Recovery (PMRRE)</a>
+          <a onclick="showPage('platform')">Adherence Memory Engine (AME)</a>
+          <a onclick="showPage('platform')">B2B Analytics & ESG Reports</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <div class="footer-col">
+          <a onclick="showPage('about')">About PayGymApp</a>
+          <a onclick="showPage('about')">Obumneme Stanley Ezechukwu · Founder & CEO</a>
+          <a onclick="showPage('process')">How It Works</a>
+          <a onclick="showPage('faq')">FAQ</a>
+          <a onclick="showPage('market')">Market Analysis</a>
+          <a onclick="showPage('pricing')">Pricing & Plans</a>
+          <a onclick="showPage('contact')">Request a Demo</a>
+          <a onclick="showPage('contact')">Gym Partner Programme</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Solutions</div>
+        <div class="footer-col">
+          <a onclick="showPage('platform')">Hybrid Professionals</a>
+          <a onclick="showPage('platform')">Independent Gym Operators</a>
+          <a onclick="showPage('platform')">Corporate HR & Wellness</a>
+          <a onclick="showPage('platform')">Health Insurers</a>
+          <a onclick="showPage('pricing')">Starter · £40/mo</a>
+          <a onclick="showPage('pricing')">Professional · £110/mo</a>
+          <a onclick="showPage('pricing')">Elite · £400/mo+</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+      <p>© 2026 <span>PayGymApp</span> · PayGym Solutions Int. LTD · Watford & London, UK · UK GDPR Compliant · Founded by Obumneme Stanley Ezechukwu</p>
+      <div class="footer-bottom-links">
+        <a onclick="showPage('contact')">Privacy Policy</a>
+        <a onclick="showPage('contact')">Terms of Service</a>
+        <a onclick="showPage('contact')">Confidential Business Plan</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════ JAVASCRIPT ═══════════ -->
+<script>
+/* ─── PAGE NAV ───────────────────────────────── */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
+  const pg=document.getElementById('page-'+name);
+  if(pg){pg.classList.add('active');}
+  const btn=document.getElementById('nav-'+name);
+  if(btn){btn.classList.add('active');}
+  window.scrollTo({top:0,behavior:'instant'});
+  if(name==='market'&&!window.marketChartsLoaded){initMarketCharts();window.marketChartsLoaded=true;}
+}
+
+function toggleCard(btn){
+  const card=btn.closest('.platform-card');
+  card.classList.toggle('open');
+  btn.innerHTML=card.classList.contains('open')?'Show Less':'Learn More';
+}
+
+function toggleFAQ(el){el.parentElement.classList.toggle('open');}
+
+function closeMobile(){
+  document.getElementById('mobileNav').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+
+document.getElementById('hamburger').addEventListener('click',function(){
+  this.classList.toggle('open');
+  document.getElementById('mobileNav').classList.toggle('open');
+});
+
+/* ─── CHART THEME ────────────────────────────── */
+const BLU='rgba(10,46,90,1)';
+const BLU2='rgba(10,46,90,0.7)';
+const BLU3='rgba(10,46,90,0.35)';
+const GRN='rgba(0,200,83,0.9)';
+const GRN2='rgba(0,200,83,0.5)';
+const GRID='rgba(10,46,90,0.07)';
+const MUTED='rgba(26,48,85,0.8)';
+
+Chart.defaults.font.family="'IBM Plex Mono', monospace";
+Chart.defaults.font.size=11;
+Chart.defaults.color=MUTED;
+
+/* ─── MARKET CHARTS ──────────────────────────── */
+function initMarketCharts(){
+  // UK Fitness SAM by Segment
+  new Chart(document.getElementById('chartSector').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['Independent Gyms','Leisure Centres','Boutique Studios','Corporate Wellness','School & Hotel Facilities'],
+      datasets:[{
+        label:'SAM (£ Millions)',
+        data:[210,145,95,180,70],
+        backgroundColor:[GRN,BLU2,BLU3,GRN2,'rgba(10,46,90,0.2)'],
+        borderRadius:6,barPercentage:0.6
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:MUTED}},y:{grid:{color:GRID},ticks:{color:MUTED,callback:v=>'£'+v+'M'}}}}
+  });
+
+  // Pain Points Doughnut
+  new Chart(document.getElementById('chartRootCause').getContext('2d'),{
+    type:'doughnut',
+    data:{
+      labels:['Geographic Rigidity (72%)','Decision Fatigue (68%)','Manual Friction (74%)','Missed Session Spiral (50%)','No Recovery Tool (88%)'],
+      datasets:[{
+        data:[72,68,74,50,88],
+        backgroundColor:[GRN,BLU2,BLU3,GRN2,'rgba(10,46,90,0.2)'],
+        borderColor:['rgba(0,200,83,0.9)','rgba(10,46,90,0.7)','rgba(10,46,90,0.4)','rgba(0,200,83,0.5)','rgba(10,46,90,0.2)'],
+        borderWidth:1.5
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:MUTED,boxWidth:10,padding:10,font:{size:10}}}}}
+  });
+
+  // Radar Competitive
+  new Chart(document.getElementById('chartRadar').getContext('2d'),{
+    type:'radar',
+    data:{
+      labels:['AI Adherence Matching','Commute-Corridor Routing','Friction Score Prediction','Post-Miss Recovery','Behavioural Graph (AME)','UK Mobility Tuning'],
+      datasets:[
+        {label:'PayGymApp',data:[5,5,5,5,5,5],backgroundColor:'rgba(0,200,83,0.1)',borderColor:GRN,borderWidth:2,pointBackgroundColor:GRN},
+        {label:'Hussle / EGYM',data:[2,1,1,1,1,2],backgroundColor:'rgba(10,46,90,0.06)',borderColor:BLU2,borderWidth:1.5,pointBackgroundColor:BLU2},
+        {label:'ClassPass',data:[3,1,2,1,1,1],backgroundColor:'rgba(10,46,90,0.05)',borderColor:'rgba(10,46,90,0.5)',borderWidth:1.5,pointBackgroundColor:'rgba(10,46,90,0.5)'},
+        {label:'PureGym / Gym Group',data:[1,1,1,1,1,1],backgroundColor:'rgba(26,48,85,0.05)',borderColor:'rgba(26,48,85,0.4)',borderWidth:1.5,pointBackgroundColor:'rgba(26,48,85,0.4)'},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:MUTED,boxWidth:10,padding:14,font:{size:10}}}},scales:{r:{backgroundColor:'rgba(0,200,83,0.01)',grid:{color:GRID},pointLabels:{color:MUTED,font:{size:10}},ticks:{display:false},min:0,max:5}}}
+  });
+
+  // Market Growth
+  new Chart(document.getElementById('chartGrowth').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['2022','2023','2024','2025','2026','2027','2028','2030','2034'],
+      datasets:[
+        {label:'Global AI Fitness Market (USD B)',data:[14,19,28.5,34.2,44,58,76,110,180],backgroundColor:BLU2,borderRadius:5,barPercentage:0.55},
+        {type:'line',label:'UK AI Fitness Adoption %',data:[null,3,6,11,20,32,48,68,85],borderColor:GRN,borderWidth:2,yAxisID:'y2',tension:0.4,pointBackgroundColor:GRN,fill:false}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:MUTED,boxWidth:10,padding:12,font:{size:10}}}},scales:{x:{grid:{color:GRID},ticks:{color:MUTED}},y:{grid:{color:GRID},ticks:{color:MUTED,callback:v=>'$'+v+'B'}},y2:{position:'right',grid:{display:false},ticks:{color:MUTED,callback:v=>v+'%'}}}}
+  });
+
+  // Performance Comparison
+  new Chart(document.getElementById('chartPerf').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:['AI Adherence Matching','Commute-Corridor Routing','Friction Score Prediction','Post-Miss Recovery','Behavioural AME Graph','UK Regulatory Compliance'],
+      datasets:[
+        {label:'PayGymApp',data:[96,94,92,98,90,97],backgroundColor:GRN,borderRadius:5,barPercentage:0.35},
+        {label:'Market Average (Hussle / ClassPass)',data:[3,2,4,1,0,3],backgroundColor:BLU3,borderRadius:5,barPercentage:0.35}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:MUTED,boxWidth:10,padding:14,font:{size:10}}}},scales:{x:{grid:{color:GRID},ticks:{color:MUTED,font:{size:9}}},y:{grid:{color:GRID},ticks:{color:MUTED,callback:v=>v+' pts'}}}}
+  });
+}
+</script>
+</body>
+</html>
